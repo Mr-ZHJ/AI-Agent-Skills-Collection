@@ -64,4 +64,3 @@
 - **Influence of fork**：搜索结果默认排除纯 fork（GitHub 行为），无需处理。
 - **匿名配额恢复**：按分钟滚动恢复（60/小时），非整点重置；`rate_limit_remaining` 为最近一次响应的余量。
 - **`--out` 落盘为 utf-8 无 BOM**：后续程序 `json.loads` 可直接解析（若外部工具曾以 BOM 方式改写过该文件，读取方需先剥 BOM）。
-

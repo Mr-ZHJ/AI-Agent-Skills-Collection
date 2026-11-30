@@ -63,7 +63,7 @@ Agent 生态正在高速膨胀，但配套的安全管控严重缺位，其中�
 | 🛠️ 工程 | [system-dev-healthcheck](02_Productivity/system-dev-healthcheck) | **Windows 本机一键体检** | 十大维度只读采集 → 三档判读（故障 / 观察项 / 噪音）→ 历史对比 → 清理候选待人工确认 |
 | 🛠️ 工程 | [local-env-handbook](02_Productivity/local-env-handbook) | **本机环境手册生成** | 探查工具链 / Python / 代理 / Agent 供应商 → 产出 `AGENT.md`（人读契约）+ `env-baseline.json`（机器读基准） |
 | 📚 资讯 | [arxiv-personal-digest](03_Learning/arxiv-personal-digest) | **arXiv 论文私人定制推荐** | 多路抓取 → Hacker News 热度信号 → 三维评分 → 推荐理由与阅读优先级 |
-| 📚 资讯 | [github-project-recommender](03_Learning/github-project-recommender) | **GitHub 项目定制化推荐** | 多路检索 → 四维评分（相关度 / 热度 / 活跃度 / 成熟度）→ 行动建议 |
+| 📚 资讯 | [github-project-recommender](03_Learning/github-project-recommender) | **GitHub 项目定制化推荐** | Search API 多路检索 + GitRank 飙升榜增速信号（零 API 配额）→ 四维评分（相关度 / 热度 / 活跃度 / 成熟度）→ 行动建议 |
 | 📚 资讯 | [cybersec-news-daily](03_Learning/cybersec-news-daily) | **网络安全热点每日推送** | 6 个中英文源（另含 2 个可选源）→ 跨源聚类去重 → 四维评分 → TOP 10 早报 |
 
 ---

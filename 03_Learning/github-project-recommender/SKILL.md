@@ -1,8 +1,8 @@
 ---
 name: github-project-recommender
-description: 定制化 GitHub 开源项目发现与推荐。给定任意主题（如 "LLM推理优化"、"红队工具"、"反诈短信治理"），通过 GitHub 官方 Search API 多路抓取相关项目，按四维透明评分（主题相关度/热度/活跃度/成熟度）排序，生成带推荐理由与行动建议的 TOP N 报告。Use when 用户想"找/推荐/调研某主题的 GitHub 开源项目"、"有没有好用的 XX 开源工具"、"帮我找 XX 领域的仓库"、"追踪 XX 主题的新项目"。支持匿名访问（配额受限自动降级）与可选 GITHUB_TOKEN 增强；零第三方依赖，脚本可无交互运行，兼容定时巡查。
+description: 定制化 GitHub 开源项目发现与推荐。给定任意主题（如 "LLM推理优化"、"红队工具"、"反诈短信治理"），通过 GitHub 官方 Search API 多路检索 + GitRank 今日飙升榜（真实 star 增速信号，默认开启、不消耗 API 配额）多源抓取相关项目，捕捉正在飙升爆发的新星，按四维透明评分（主题相关度/热度/活跃度/成熟度）排序，生成带推荐理由与行动建议的 TOP N 报告。Use when 用户想"找/推荐/调研某主题的 GitHub 开源项目"、"有没有好用的 XX 开源工具"、"帮我找 XX 领域的仓库"、"追踪 XX 主题的新项目"。支持匿名访问（配额受限自动降级）与可选 GITHUB_TOKEN 增强；零第三方依赖，脚本可无交互运行，兼容定时巡查。
 name_cn: github项目定制化推荐
-description_cn: 选定感兴趣的主题，自动抓取 GitHub 相关开源项目，按相关度、热度、活跃度、成熟度四维评分排序，生成带推荐理由的定制化推荐报告。
+description_cn: 选定主题，多源抓取 GitHub 相关开源项目（Search API 多路检索 + GitRank 飙升榜增速信号），按相关度、热度、活跃度、成熟度四维评分排序，生成带推荐理由的定制化推荐报告。
 ---
 
 # GitHub 项目定制化推荐
@@ -39,6 +39,7 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 | `--limit` | 30 | 每路抓取候选数（上限 100） |
 | `--preset` | balanced | balanced / fresh / stable 三档权重 |
 | `--lang` | 无 | 主语言过滤，如 python |
+| `--sources` | gh,gitrank | 检索源组合（逗号分隔）：**gh**=GitHub API 多路检索 / **gitrank**=GitRank 今日飙升榜（增速信号，默认开启，不消耗 API 配额）/ **gstar**=git-star-ranking 仓库总 star 榜（默认关闭；该站无主题检索，靠描述关键词过滤，建议配 `--lang` 使用） |
 | `--min-stars` | 0 | 最低 star 数 |
 | `--pushed-within` | 0 | 仅保留最近 N 天有推送的项目 |
 | `--keep-archived` | 关 | 默认剔除已归档项目 |
@@ -46,8 +47,9 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 | `--token` | 环境变量 | GitHub Token，缺省读 `GITHUB_TOKEN` |
 
 - stdout 输出纯净 JSON，进度日志走 stderr；进度日志可忽略，以 stdout JSON 为准。
-- 匿名模式 3 路检索（最佳匹配/经典高星/近期活跃）；有 Token 时自动增加第 4 路 topic 精确检索。
+- 默认源组合 gh+gitrank：GitHub API 匿名 3 路检索（最佳匹配/经典高星/近期活跃，有 Token 时自动增加第 4 路 topic 精确检索）+ GitRank 今日飙升榜（100 个监测项目按真实 star 增速排名，捕捉 API 搜索覆盖不到的"正在爆发"新星；与 API 条目按 full_name 去重，同仓库多路命中时相关度加成）。
 - Token 仅需 public repo 只读权限，无需任何写权限。
+- 各检索源定位、实测数据与 HTML 解析锚点见 [references/sources.md](references/sources.md)。
 
 ## Step 3 结果复核与定制化加工
 
@@ -55,9 +57,10 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 
 1. **如实转达 `meta.warnings` 与 `meta.degraded`**——降词重试、限流降级都要向用户说明，不得隐瞒结果完整性受限。
 2. **相关度复核**：`description` 与主题明显不符的评分假阳性项目，报告中标注"弱相关"并后置或剔除。
-3. **定制联结点**：结合用户背景（长期记忆中的职业/学习方向）为每个推荐项目标注"与你场景的联结点"；无相关背景时省略此栏。
-4. **数字纪律**：stars、分数、天数必须引用 JSON 原值，禁止估算或四舍五入失真。
-5. **措辞规范**：引用项目描述数据涉及地区表述时，按"中国台湾/中国香港/中国澳门"规范转写。
+3. **增速信号突出**：带 `gitrank_gain`（GitRank 今日净增 star）的条目是"正在爆发"的强信号，报告中可标注"🚀 今日 +N"；`matched_routes` 含 gitrank 说明同时被飙升榜与 GitHub 搜索命中，值得显著提示。
+4. **定制联结点**：结合用户背景（长期记忆中的职业/学习方向）为每个推荐项目标注"与你场景的联结点"；无相关背景时省略此栏。
+5. **数字纪律**：stars、分数、天数、gitrank_gain 必须引用 JSON 原值，禁止估算或四舍五入失真。
+6. **措辞规范**：引用项目描述数据涉及地区表述时，按"中国台湾/中国香港/中国澳门"规范转写。
 
 ## Step 4 生成推荐报告
 
@@ -70,7 +73,7 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 ## TOP <N> 推荐
 ### 1. [owner/repo](url)  ⭐ <stars> | <language> | <license>
 <一句人话简介>
-- **评分 <score>**：相关度 x + 热度 x + 活跃度 x（<N> 天前有推送）+ 成熟度 x
+- **评分 <score>**：相关度 x + 热度 x + 活跃度 x（<N> 天前有推送 / GitRank 源：今日 +<gain>）+ 成熟度 x
 - **推荐理由**：<基于评分分解与项目特点的 1-2 句说明>
 - **与你场景的联结点**：<结合用户背景>
 - **行动建议**：<clone / 深读 README / 学习路径 / 评估引入>
@@ -86,8 +89,8 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 
 | 情形 | 处理 |
 |---|---|
-| 退出码 2（配额耗尽无结果） | 告知用户匿名配额约 60 分钟恢复；建议配置 `GITHUB_TOKEN`（见 references/github-api.md）或稍后再试 |
-| `degraded=true` | 如实说明部分路线未完成、结果完整性受限 |
+| 退出码 2（配额耗尽无结果） | 告知用户匿名配额约 60 分钟恢复；建议配置 `GITHUB_TOKEN`（见 references/github-api.md）或稍后再试。**本机有代理时优先换 IP 重跑**：匿名配额按出口 IP 计，设 `HTTP_PROXY`/`HTTPS_PROXY` 走本地代理即获一份新配额，可完整重跑三路检索（见 references/quota-exhausted-fallback.md「代理重跑完整检索」）。无代理再降级：`--sources gitrank` 单跑 GitRank 增速榜（不消耗 API 配额，榜单靠关键词过滤仍可出结果）；用户需要更全时再走仓库页面直抓核实路径（见 references/quota-exhausted-fallback.md） |
+| `degraded=true` | 如实说明部分路线未完成、结果完整性受限；可提示用户挂代理后**重检降级主题**——只重跑当时降级的主题并与旧报告对比增量（见 references/quota-exhausted-fallback.md「重检历史降级报告」） |
 | 全部 0 命中 | 换更泛的词（减少词数或换上位词）重跑一次 |
 | 弱相关结果偏多 | 换更精确的词组合重跑 |
 
@@ -103,3 +106,5 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 
 - **评分规则或调权**：用户问"为什么它排第一"、需要解释或调整评分模型时 → 读 [references/scoring.md](references/scoring.md)
 - **配额/Token/语法细节**：配额排查、Token 配置、qualifier 语法、限流原理时 → 读 [references/github-api.md](references/github-api.md)
+- **配额耗尽降级路径**：API 配额耗尽且用户不想等恢复时 → 读 [references/quota-exhausted-fallback.md](references/quota-exhausted-fallback.md)（代理换 IP 重跑优先 / gitrank 单源 / 仓库页面直抓核实：代理通道、稳定解析点、PowerShell 坑 / 重检历史降级报告）
+- **检索源清单/新增源**：想了解或调整 gh / gitrank / gstar 各源定位、实测数据、HTML 解析锚点时 → 读 [references/sources.md](references/sources.md)

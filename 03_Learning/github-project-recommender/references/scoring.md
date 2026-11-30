@@ -56,6 +56,8 @@
 | 366-730 天 | 0.3 → 0 线性 |
 | >730 天 | 0 |
 
+**GitRank 来源的活跃度替代**：HTML 榜单条目无 pushed_at，但 GitRank 路线携带今日净增 star（`_gitrank_gain`）；当 pushed_at 缺失且 gain 存在时，`raw = min(1.0, log10(gain+1)/log10(3000))`——日增 3000 star 记满活跃分（与"30 天内有推送 = 1.0"量级对齐；实测 +2700 → 0.97，+400 → 0.78）。gstar 路线既无 pushed_at 也无 gain，活跃度恒 0，属已知保守设计。
+
 ### maturity（成熟度）
 
 | 构成 | 分值 | 条件 |
@@ -88,4 +90,3 @@ PRESETS = {
 - **改衰减曲线/封顶值**：动 `score_activity` / `score_heat` 内常数，改后必须用历史 JSON 重算验证（脚本字段已兼容落盘数据，可直接对旧 `results` 里的条目调用 `score_repo` 复算）。
 
 调整后验证：取一份历史 `result.json`，重跑对比排名变化是否符合预期意图，再交付。
-

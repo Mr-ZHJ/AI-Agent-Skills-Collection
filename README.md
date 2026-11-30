@@ -63,7 +63,7 @@ This repository turns those risks into explicit, repeatable workflows, and bundl
 | 🛠️ Productivity | [system-dev-healthcheck](02_Productivity/system-dev-healthcheck) | **One-shot Windows host check-up** | 10-dimension read-only collection → 3-tier triage (fault / watch / noise) → history diff → cleanup candidates pending confirmation |
 | 🛠️ Productivity | [local-env-handbook](02_Productivity/local-env-handbook) | **Local environment handbook generator** | Probes toolchain / Python / proxy / agent providers → emits `AGENT.md` (human contract) + `env-baseline.json` (machine baseline) |
 | 📚 Research | [arxiv-personal-digest](03_Learning/arxiv-personal-digest) | **Personalized arXiv digest** | Multi-route fetch → Hacker News heat signal → 3-dimension scoring → recommendation rationale & reading priority |
-| 📚 Research | [github-project-recommender](03_Learning/github-project-recommender) | **Customized GitHub repo discovery** | Multi-route search → 4-dimension scoring (relevance / popularity / activity / maturity) → action suggestions |
+| 📚 Research | [github-project-recommender](03_Learning/github-project-recommender) | **Customized GitHub repo discovery** | Search API multi-route + GitRank trending-board surge signal (zero API quota) → 4-dimension scoring → action suggestions |
 | 📚 Research | [cybersec-news-daily](03_Learning/cybersec-news-daily) | **Daily cybersecurity digest** | 6 CN/EN sources (+2 optional) → cross-source clustering & dedup → 4-dimension scoring → TOP 10 morning brief |
 
 ---
