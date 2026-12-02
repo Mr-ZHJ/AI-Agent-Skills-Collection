@@ -58,13 +58,13 @@ Agent 生态正在高速膨胀，但配套的安全管控严重缺位，其中�
 
 | 分类 | 技能 | 一句话说明 | 核心能力 |
 | :--- | :--- | :--- | :--- |
-| 🔒 安全 | [mcp-security-review](01_Security/mcp-security-review) | **MCP 接入前置安全门控** | 来源识别 → 六级风险分类 → 强制版本固定 → 社区包四查 → 凭证暴露映射 → 审计台账 |
-| 🔒 安全 | [skill-security-auditor](01_Security/skill-security-auditor) | **第三方 Skill 供应链审计** | 13 类目静态扫描 → P0/P1/P2 定级 → 带 `文件:行号` 证据的报告 → 批量巡检 |
-| 🛠️ 工程 | [system-dev-healthcheck](02_Productivity/system-dev-healthcheck) | **Windows 本机一键体检** | 十大维度只读采集 → 三档判读（故障 / 观察项 / 噪音）→ 历史对比 → 清理候选待人工确认 |
-| 🛠️ 工程 | [local-env-handbook](02_Productivity/local-env-handbook) | **本机环境手册生成** | 探查工具链 / Python / 代理 / Agent 供应商 → 产出 `AGENT.md`（人读契约）+ `env-baseline.json`（机器读基准） |
-| 📚 资讯 | [arxiv-personal-digest](03_Learning/arxiv-personal-digest) | **arXiv 论文私人定制推荐** | 多路抓取 → Hacker News 热度信号 → 三维评分 → 推荐理由与阅读优先级 |
-| 📚 资讯 | [github-project-recommender](03_Learning/github-project-recommender) | **GitHub 项目定制化推荐** | Search API 多路检索 + GitRank 飙升榜增速信号（零 API 配额）→ 四维评分（相关度 / 热度 / 活跃度 / 成熟度）→ 行动建议 |
-| 📚 资讯 | [cybersec-news-daily](03_Learning/cybersec-news-daily) | **网络安全热点每日推送** | 6 个中英文源（另含 2 个可选源）→ 跨源聚类去重 → 四维评分 → TOP 10 早报 |
+| 🔒 安全 | [lumen-mcp-security-review](01_Security/lumen-mcp-security-review) | **MCP 接入前置安全门控** | 来源识别 → 六级风险分类 → 强制版本固定 → 社区包四查 → 凭证暴露映射 → 审计台账 |
+| 🔒 安全 | [lumen-skill-security-auditor](01_Security/lumen-skill-security-auditor) | **第三方 Skill 供应链审计** | 13 类目静态扫描 → P0/P1/P2 定级 → 带 `文件:行号` 证据的报告 → 批量巡检 |
+| 🛠️ 工程 | [lumen-system-dev-healthcheck](02_Productivity/lumen-system-dev-healthcheck) | **Windows 本机一键体检** | 十大维度只读采集 → 三档判读（故障 / 观察项 / 噪音）→ 历史对比 → 清理候选待人工确认 |
+| 🛠️ 工程 | [lumen-local-env-handbook](02_Productivity/lumen-local-env-handbook) | **本机环境手册生成** | 探查工具链 / Python / 代理 / Agent 供应商 → 产出 `AGENT.md`（人读契约）+ `env-baseline.json`（机器读基准） |
+| 📚 资讯 | [lumen-arxiv-personal-digest](03_Learning/lumen-arxiv-personal-digest) | **arXiv 论文私人定制推荐** | 多路抓取 → Hacker News 热度信号 → 三维评分 → 推荐理由与阅读优先级 |
+| 📚 资讯 | [lumen-github-project-recommender](03_Learning/lumen-github-project-recommender) | **GitHub 项目定制化推荐** | Search API 多路检索 + GitRank 飙升榜增速信号（零 API 配额）→ 四维评分（相关度 / 热度 / 活跃度 / 成熟度）→ 行动建议 |
+| 📚 资讯 | [lumen-cybersec-news-daily](03_Learning/lumen-cybersec-news-daily) | **网络安全热点每日推送** | 6 个中英文源（另含 2 个可选源）→ 跨源聚类去重 → 四维评分 → TOP 10 早报 |
 
 ---
 
@@ -141,7 +141,7 @@ Step C  危险操作是否含恶意意图？            → 无恶意意图必�
 指定主题 → 搜索词扩展 → 脚本多路抓取 + 打分(JSON) → Agent 复核定制 → 报告落盘 + 对话展示
 ```
 
-共同约束：**零第三方依赖、无需 API Key、脚本无交互可定时**，且评分维度**透明可解释**（相关度 / 新鲜度 / 社区热度 / 源权威度），不做黑箱排序。`cybersec-news-daily` 额外做跨源同题聚类去重，并给每个源设配额保证多样性，单源失败自动降级。
+共同约束：**零第三方依赖、无需 API Key、脚本无交互可定时**，且评分维度**透明可解释**（相关度 / 新鲜度 / 社区热度 / 源权威度），不做黑箱排序。`lumen-cybersec-news-daily` 额外做跨源同题聚类去重，并给每个源设配额保证多样性，单源失败自动降级。
 
 ---
 
@@ -167,21 +167,21 @@ AI-Agent-Skills-Collection/
 ├── README-zh.md                      # 中文版（本文件）
 ├── LICENSE
 ├── 01_Security/                      # AI 应用供应链安全
-│   ├── mcp-security-review/          # MCP 接入门控
+│   ├── lumen-mcp-security-review/          # MCP 接入门控
 │   │   ├── SKILL.md                  #   红线 + 门控五步
 │   │   ├── scripts/scan_mcp_package.py
 │   │   └── references/               #   risk-matrix / audit-ledger / demo-fixtures
-│   └── skill-security-auditor/       # Skill 投毒审计
+│   └── lumen-skill-security-auditor/       # Skill 投毒审计
 │       ├── SKILL.md
 │       ├── scripts/scan_skill.py
 │       └── references/               #   keywords / report-template / demo-fixtures
 ├── 02_Productivity/                  # 工程提效
-│   ├── system-dev-healthcheck/       # Windows 一键体检
-│   └── local-env-handbook/           # AGENT.md + env-baseline.json 生成器
+│   ├── lumen-system-dev-healthcheck/       # Windows 一键体检
+│   └── lumen-local-env-handbook/           # AGENT.md + env-baseline.json 生成器
 └── 03_Learning/                      # 资讯与学习
-    ├── arxiv-personal-digest/
-    ├── github-project-recommender/
-    └── cybersec-news-daily/
+    ├── lumen-arxiv-personal-digest/
+    ├── lumen-github-project-recommender/
+    └── lumen-cybersec-news-daily/
 ```
 
 ---
@@ -194,10 +194,10 @@ AI-Agent-Skills-Collection/
 
 ```bash
 # Linux / macOS
-cp -r 01_Security/mcp-security-review ~/.your-agent/skills/
+cp -r 01_Security/lumen-mcp-security-review ~/.your-agent/skills/
 
 # Windows（PowerShell）
-Copy-Item -Recurse .\01_Security\mcp-security-review "$env:USERPROFILE\.your-agent\skills\"
+Copy-Item -Recurse .\01_Security\lumen-mcp-security-review "$env:USERPROFILE\.your-agent\skills\"
 ```
 
 带脚本的技能依赖 **Python 3.9+**，仅用标准库，无需 `pip install`。
@@ -208,13 +208,13 @@ Copy-Item -Recurse .\01_Security\mcp-security-review "$env:USERPROFILE\.your-age
 
 | 你说 | 对应技能 |
 | :--- | :--- |
-| "帮我审计这个第三方 skill 是否安全 / 有没有投毒" | `skill-security-auditor` |
-| "我要装这个 MCP，先做一下安全审查" | `mcp-security-review` |
-| "本机做一次全面体检" | `system-dev-healthcheck` |
-| "生成本机环境手册，给新 agent 看" | `local-env-handbook` |
-| "找一下 LLM 红队方向的 arXiv 新论文" | `arxiv-personal-digest` |
-| "推荐 AI 供应链安全相关的 GitHub 项目" | `github-project-recommender` |
-| "今天有什么安全热点" | `cybersec-news-daily` |
+| "帮我审计这个第三方 skill 是否安全 / 有没有投毒" | `lumen-skill-security-auditor` |
+| "我要装这个 MCP，先做一下安全审查" | `lumen-mcp-security-review` |
+| "本机做一次全面体检" | `lumen-system-dev-healthcheck` |
+| "生成本机环境手册，给新 agent 看" | `lumen-local-env-handbook` |
+| "找一下 LLM 红队方向的 arXiv 新论文" | `lumen-arxiv-personal-digest` |
+| "推荐 AI 供应链安全相关的 GitHub 项目" | `lumen-github-project-recommender` |
+| "今天有什么安全热点" | `lumen-cybersec-news-daily` |
 
 技能文件中的 `<本技能目录>`、`<你的 Agent 配置目录>` 等占位符请替换为实际路径。
 

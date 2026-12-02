@@ -58,13 +58,13 @@ This repository turns those risks into explicit, repeatable workflows, and bundl
 
 | Category | Skill | One-liner | Key capability |
 |----------|-------|-----------|----------------|
-| 🔒 Security | [mcp-security-review](01_Security/mcp-security-review) | **MCP pre-install security gate** | Source identification → 6-tier risk classification → enforced version pinning → 4-check community audit → credential exposure mapping → audit ledger |
-| 🔒 Security | [skill-security-auditor](01_Security/skill-security-auditor) | **Third-party skill supply-chain audit** | 13-category static scan → P0/P1/P2 grading → reports with `file:line` evidence → batch patrol |
-| 🛠️ Productivity | [system-dev-healthcheck](02_Productivity/system-dev-healthcheck) | **One-shot Windows host check-up** | 10-dimension read-only collection → 3-tier triage (fault / watch / noise) → history diff → cleanup candidates pending confirmation |
-| 🛠️ Productivity | [local-env-handbook](02_Productivity/local-env-handbook) | **Local environment handbook generator** | Probes toolchain / Python / proxy / agent providers → emits `AGENT.md` (human contract) + `env-baseline.json` (machine baseline) |
-| 📚 Research | [arxiv-personal-digest](03_Learning/arxiv-personal-digest) | **Personalized arXiv digest** | Multi-route fetch → Hacker News heat signal → 3-dimension scoring → recommendation rationale & reading priority |
-| 📚 Research | [github-project-recommender](03_Learning/github-project-recommender) | **Customized GitHub repo discovery** | Search API multi-route + GitRank trending-board surge signal (zero API quota) → 4-dimension scoring → action suggestions |
-| 📚 Research | [cybersec-news-daily](03_Learning/cybersec-news-daily) | **Daily cybersecurity digest** | 6 CN/EN sources (+2 optional) → cross-source clustering & dedup → 4-dimension scoring → TOP 10 morning brief |
+| 🔒 Security | [lumen-mcp-security-review](01_Security/lumen-mcp-security-review) | **MCP pre-install security gate** | Source identification → 6-tier risk classification → enforced version pinning → 4-check community audit → credential exposure mapping → audit ledger |
+| 🔒 Security | [lumen-skill-security-auditor](01_Security/lumen-skill-security-auditor) | **Third-party skill supply-chain audit** | 13-category static scan → P0/P1/P2 grading → reports with `file:line` evidence → batch patrol |
+| 🛠️ Productivity | [lumen-system-dev-healthcheck](02_Productivity/lumen-system-dev-healthcheck) | **One-shot Windows host check-up** | 10-dimension read-only collection → 3-tier triage (fault / watch / noise) → history diff → cleanup candidates pending confirmation |
+| 🛠️ Productivity | [lumen-local-env-handbook](02_Productivity/lumen-local-env-handbook) | **Local environment handbook generator** | Probes toolchain / Python / proxy / agent providers → emits `AGENT.md` (human contract) + `env-baseline.json` (machine baseline) |
+| 📚 Research | [lumen-arxiv-personal-digest](03_Learning/lumen-arxiv-personal-digest) | **Personalized arXiv digest** | Multi-route fetch → Hacker News heat signal → 3-dimension scoring → recommendation rationale & reading priority |
+| 📚 Research | [lumen-github-project-recommender](03_Learning/lumen-github-project-recommender) | **Customized GitHub repo discovery** | Search API multi-route + GitRank trending-board surge signal (zero API quota) → 4-dimension scoring → action suggestions |
+| 📚 Research | [lumen-cybersec-news-daily](03_Learning/lumen-cybersec-news-daily) | **Daily cybersecurity digest** | 6 CN/EN sources (+2 optional) → cross-source clustering & dedup → 4-dimension scoring → TOP 10 morning brief |
 
 ---
 
@@ -141,7 +141,7 @@ The three research/digest skills share one pipeline:
 User topic → query expansion → script multi-route fetch + scoring (JSON) → Agent review & personalization → report (on disk + in chat)
 ```
 
-Shared constraints: **zero third-party dependencies, no API key required, non-interactive scripts suitable for scheduling**, and **transparent, explainable scoring dimensions** (relevance / freshness / community heat / source authority) — no black-box ranking. `cybersec-news-daily` additionally performs cross-source same-topic clustering and per-source quotas for diversity, degrading gracefully when a source fails.
+Shared constraints: **zero third-party dependencies, no API key required, non-interactive scripts suitable for scheduling**, and **transparent, explainable scoring dimensions** (relevance / freshness / community heat / source authority) — no black-box ranking. `lumen-cybersec-news-daily` additionally performs cross-source same-topic clustering and per-source quotas for diversity, degrading gracefully when a source fails.
 
 ---
 
@@ -167,21 +167,21 @@ AI-Agent-Skills-Collection/
 ├── README-zh.md                      # 中文版
 ├── LICENSE
 ├── 01_Security/                      # AI supply-chain security
-│   ├── mcp-security-review/          # MCP pre-install gate
+│   ├── lumen-mcp-security-review/          # MCP pre-install gate
 │   │   ├── SKILL.md                  #   red lines + 5 gate steps
 │   │   ├── scripts/scan_mcp_package.py
 │   │   └── references/               #   risk-matrix / audit-ledger / demo-fixtures
-│   └── skill-security-auditor/       # Skill poisoning audit
+│   └── lumen-skill-security-auditor/       # Skill poisoning audit
 │       ├── SKILL.md
 │       ├── scripts/scan_skill.py
 │       └── references/               #   keywords / report-template / demo-fixtures
 ├── 02_Productivity/                  # Engineering productivity
-│   ├── system-dev-healthcheck/       # Windows one-shot check-up
-│   └── local-env-handbook/           # AGENT.md + env-baseline.json generator
+│   ├── lumen-system-dev-healthcheck/       # Windows one-shot check-up
+│   └── lumen-local-env-handbook/           # AGENT.md + env-baseline.json generator
 └── 03_Learning/                      # Research & news digests
-    ├── arxiv-personal-digest/
-    ├── github-project-recommender/
-    └── cybersec-news-daily/
+    ├── lumen-arxiv-personal-digest/
+    ├── lumen-github-project-recommender/
+    └── lumen-cybersec-news-daily/
 ```
 
 ---
@@ -194,10 +194,10 @@ Skills follow the open Agent Skills convention (`SKILL.md` + optional `scripts/`
 
 ```bash
 # Linux / macOS
-cp -r 01_Security/mcp-security-review ~/.your-agent/skills/
+cp -r 01_Security/lumen-mcp-security-review ~/.your-agent/skills/
 
 # Windows (PowerShell)
-Copy-Item -Recurse .\01_Security\mcp-security-review "$env:USERPROFILE\.your-agent\skills\"
+Copy-Item -Recurse .\01_Security\lumen-mcp-security-review "$env:USERPROFILE\.your-agent\skills\"
 ```
 
 Requirements for the scripted skills: **Python 3.9+**, standard library only — no `pip install` needed.
@@ -208,13 +208,13 @@ Trigger a skill in natural language and let its `SKILL.md` workflow take over:
 
 | You say | Skill |
 |---------|-------|
-| "Audit whether this third-party skill is safe / poisoned" | `skill-security-auditor` |
-| "I want to install this MCP server — run a security review first" | `mcp-security-review` |
-| "Run a full health check on this machine" | `system-dev-healthcheck` |
-| "Generate this machine's environment handbook for new agents" | `local-env-handbook` |
-| "Find me recent arXiv papers on LLM red teaming" | `arxiv-personal-digest` |
-| "Recommend GitHub projects about AI supply-chain security" | `github-project-recommender` |
-| "Give me today's security headlines" | `cybersec-news-daily` |
+| "Audit whether this third-party skill is safe / poisoned" | `lumen-skill-security-auditor` |
+| "I want to install this MCP server — run a security review first" | `lumen-mcp-security-review` |
+| "Run a full health check on this machine" | `lumen-system-dev-healthcheck` |
+| "Generate this machine's environment handbook for new agents" | `lumen-local-env-handbook` |
+| "Find me recent arXiv papers on LLM red teaming" | `lumen-arxiv-personal-digest` |
+| "Recommend GitHub projects about AI supply-chain security" | `lumen-github-project-recommender` |
+| "Give me today's security headlines" | `lumen-cybersec-news-daily` |
 
 Placeholders such as `<skill directory>` and `<your Agent config directory>` inside the skill files should be replaced with your real paths.
 
