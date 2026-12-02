@@ -61,6 +61,7 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 4. **定制联结点**：结合用户背景（长期记忆中的职业/学习方向）为每个推荐项目标注"与你场景的联结点"；无相关背景时省略此栏。
 5. **数字纪律**：stars、分数、天数、gitrank_gain 必须引用 JSON 原值，禁止估算或四舍五入失真。
 6. **措辞规范**：引用项目描述数据涉及地区表述时，按"中国台湾/中国香港/中国澳门"规范转写。
+7. **热度与成绩甄别**：star 异常偏高（新仓库数十万星）而 fork / issue 规模不匹配时标注「star 存疑」；项目自报基准分数一律标 `self_reported`。README 深挖抓取与甄别细节见 [references/readme-deep-dive.md](references/readme-deep-dive.md)。
 
 ## Step 4 生成推荐报告
 
@@ -108,3 +109,4 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 - **配额/Token/语法细节**：配额排查、Token 配置、qualifier 语法、限流原理时 → 读 [references/github-api.md](references/github-api.md)
 - **配额耗尽降级路径**：API 配额耗尽且用户不想等恢复时 → 读 [references/quota-exhausted-fallback.md](references/quota-exhausted-fallback.md)（代理换 IP 重跑优先 / gitrank 单源 / 仓库页面直抓核实：代理通道、稳定解析点、PowerShell 坑 / 重检历史降级报告）
 - **检索源清单/新增源**：想了解或调整 gh / gitrank / gstar 各源定位、实测数据、HTML 解析锚点时 → 读 [references/sources.md](references/sources.md)
+- **README 深挖与热度甄别**：复核阶段要抓候选仓库 README 核实细节，或对 star 数 / 自报基准成绩存疑时 → 读 [references/readme-deep-dive.md](references/readme-deep-dive.md)（raw 代理抓取 / 上下文纪律 / 防刷星 / self_reported / 基准时效 / PowerShell 编码坑）
