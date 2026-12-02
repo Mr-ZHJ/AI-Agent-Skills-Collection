@@ -60,7 +60,7 @@ Agent 生态正在高速膨胀，但配套的安全管控严重缺位，其中�
 | :--- | :--- | :--- | :--- |
 | 🔒 安全 | [lumen-mcp-security-review](01_Security/lumen-mcp-security-review) | **MCP 接入前置安全门控** | 来源识别 → 六级风险分类 → 强制版本固定 → 社区包四查 → 凭证暴露映射 → 审计台账 |
 | 🔒 安全 | [lumen-skill-security-auditor](01_Security/lumen-skill-security-auditor) | **第三方 Skill 供应链审计** | 13 类目静态扫描 → P0/P1/P2 定级 → 带 `文件:行号` 证据的报告 → 批量巡检 |
-| 🛠️ 工程 | [lumen-system-dev-healthcheck](02_Productivity/lumen-system-dev-healthcheck) | **Windows 本机一键体检** | 十大维度只读采集 → 三档判读（故障 / 观察项 / 噪音）→ 历史对比 → 清理候选待人工确认 |
+| 🛠️ 工程 | [lumen-host-dev-healthcheck](02_Productivity/lumen-host-dev-healthcheck) | **Windows 本机一键体检** | 十大维度只读采集 → 三档判读（故障 / 观察项 / 噪音）→ 历史对比 → 清理候选待人工确认 |
 | 🛠️ 工程 | [lumen-local-env-handbook](02_Productivity/lumen-local-env-handbook) | **本机环境手册生成** | 探查工具链 / Python / 代理 / Agent 供应商 → 产出 `AGENT.md`（人读契约）+ `env-baseline.json`（机器读基准） |
 | 📚 资讯 | [lumen-arxiv-personal-digest](03_Learning/lumen-arxiv-personal-digest) | **arXiv 论文私人定制推荐** | 多路抓取 → Hacker News 热度信号 → 三维评分 → 推荐理由与阅读优先级 |
 | 📚 资讯 | [lumen-github-project-recommender](03_Learning/lumen-github-project-recommender) | **GitHub 项目定制化推荐** | Search API 多路检索 + GitRank 飙升榜增速信号（零 API 配额）→ 四维评分（相关度 / 热度 / 活跃度 / 成熟度）→ 行动建议 |
@@ -176,7 +176,7 @@ AI-Agent-Skills-Collection/
 │       ├── scripts/scan_skill.py
 │       └── references/               #   keywords / report-template / demo-fixtures
 ├── 02_Productivity/                  # 工程提效
-│   ├── lumen-system-dev-healthcheck/       # Windows 一键体检
+│   ├── lumen-host-dev-healthcheck/       # Windows 一键体检
 │   └── lumen-local-env-handbook/           # AGENT.md + env-baseline.json 生成器
 └── 03_Learning/                      # 资讯与学习
     ├── lumen-arxiv-personal-digest/
@@ -210,7 +210,7 @@ Copy-Item -Recurse .\01_Security\lumen-mcp-security-review "$env:USERPROFILE\.yo
 | :--- | :--- |
 | "帮我审计这个第三方 skill 是否安全 / 有没有投毒" | `lumen-skill-security-auditor` |
 | "我要装这个 MCP，先做一下安全审查" | `lumen-mcp-security-review` |
-| "本机做一次全面体检" | `lumen-system-dev-healthcheck` |
+| "本机做一次全面体检" | `lumen-host-dev-healthcheck` |
 | "生成本机环境手册，给新 agent 看" | `lumen-local-env-handbook` |
 | "找一下 LLM 红队方向的 arXiv 新论文" | `lumen-arxiv-personal-digest` |
 | "推荐 AI 供应链安全相关的 GitHub 项目" | `lumen-github-project-recommender` |

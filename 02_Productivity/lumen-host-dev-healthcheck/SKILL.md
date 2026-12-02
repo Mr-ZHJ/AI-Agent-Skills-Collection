@@ -1,11 +1,11 @@
 ---
-name: lumen-system-dev-healthcheck
+name: lumen-host-dev-healthcheck
 description: 本机系统与开发环境一键体检（Windows）。只读采集机器基线、分区、事件日志、驱动、账户、安全软件与编程环境，按三档（故障/观察项/噪音）判读输出分级 Markdown 报告和清理候选清单，支持历史对比与观察项跨次跟踪。当用户说"体检"、"系统体检"、"环境体检"、"健康检查"、"health check"、"一键体检"、"检查本机健康状况"、"排查开机/关机异常"时使用。
-name_cn: Lumen・本机系统与开发环境一键体检
+name_cn: Lumen・主机开发环境体检
 description_cn: Windows 一键体检：只读采集系统与开发环境十大维度，三档判读输出报告与清理候选，支持历史对比与观察项跟踪。
 ---
 
-# Lumen・本机系统与开发环境一键体检（lumen-system-dev-healthcheck）
+# Lumen・主机开发环境体检（lumen-host-dev-healthcheck）
 
 把「一次系统体检」固化成可重跑流程：**只读采集 → 分级判读 → 报告落盘 → 清理候选待确认**。
 不擅自清理，只把事实摆清楚，并把「该不该动、动了怎么回退」讲明白。

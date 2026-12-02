@@ -60,7 +60,7 @@ This repository turns those risks into explicit, repeatable workflows, and bundl
 |----------|-------|-----------|----------------|
 | 🔒 Security | [lumen-mcp-security-review](01_Security/lumen-mcp-security-review) | **MCP pre-install security gate** | Source identification → 6-tier risk classification → enforced version pinning → 4-check community audit → credential exposure mapping → audit ledger |
 | 🔒 Security | [lumen-skill-security-auditor](01_Security/lumen-skill-security-auditor) | **Third-party skill supply-chain audit** | 13-category static scan → P0/P1/P2 grading → reports with `file:line` evidence → batch patrol |
-| 🛠️ Productivity | [lumen-system-dev-healthcheck](02_Productivity/lumen-system-dev-healthcheck) | **One-shot Windows host check-up** | 10-dimension read-only collection → 3-tier triage (fault / watch / noise) → history diff → cleanup candidates pending confirmation |
+| 🛠️ Productivity | [lumen-host-dev-healthcheck](02_Productivity/lumen-host-dev-healthcheck) | **One-shot Windows host check-up** | 10-dimension read-only collection → 3-tier triage (fault / watch / noise) → history diff → cleanup candidates pending confirmation |
 | 🛠️ Productivity | [lumen-local-env-handbook](02_Productivity/lumen-local-env-handbook) | **Local environment handbook generator** | Probes toolchain / Python / proxy / agent providers → emits `AGENT.md` (human contract) + `env-baseline.json` (machine baseline) |
 | 📚 Research | [lumen-arxiv-personal-digest](03_Learning/lumen-arxiv-personal-digest) | **Personalized arXiv digest** | Multi-route fetch → Hacker News heat signal → 3-dimension scoring → recommendation rationale & reading priority |
 | 📚 Research | [lumen-github-project-recommender](03_Learning/lumen-github-project-recommender) | **Customized GitHub repo discovery** | Search API multi-route + GitRank trending-board surge signal (zero API quota) → 4-dimension scoring → action suggestions |
@@ -176,7 +176,7 @@ AI-Agent-Skills-Collection/
 │       ├── scripts/scan_skill.py
 │       └── references/               #   keywords / report-template / demo-fixtures
 ├── 02_Productivity/                  # Engineering productivity
-│   ├── lumen-system-dev-healthcheck/       # Windows one-shot check-up
+│   ├── lumen-host-dev-healthcheck/       # Windows one-shot check-up
 │   └── lumen-local-env-handbook/           # AGENT.md + env-baseline.json generator
 └── 03_Learning/                      # Research & news digests
     ├── lumen-arxiv-personal-digest/
@@ -210,7 +210,7 @@ Trigger a skill in natural language and let its `SKILL.md` workflow take over:
 |---------|-------|
 | "Audit whether this third-party skill is safe / poisoned" | `lumen-skill-security-auditor` |
 | "I want to install this MCP server — run a security review first" | `lumen-mcp-security-review` |
-| "Run a full health check on this machine" | `lumen-system-dev-healthcheck` |
+| "Run a full health check on this machine" | `lumen-host-dev-healthcheck` |
 | "Generate this machine's environment handbook for new agents" | `lumen-local-env-handbook` |
 | "Find me recent arXiv papers on LLM red teaming" | `lumen-arxiv-personal-digest` |
 | "Recommend GitHub projects about AI supply-chain security" | `lumen-github-project-recommender` |
