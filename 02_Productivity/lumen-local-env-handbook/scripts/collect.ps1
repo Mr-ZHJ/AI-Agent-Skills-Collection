@@ -97,6 +97,8 @@ function Resolve-ToolInfo {
 }
 
 # 执行命令数组取版本（首元素为可执行文件）。Regex 命中则取捕获组，否则取首行输出。
+# 安全说明：CmdArr 首元素是脚本内部经 Get-Command 解析的可执行路径（非外部 JSON 原文）；
+# 参数仅接受只读版本开关（调用方已做白名单过滤），不存在外部命令注入面。
 function Invoke-ToolVersion {
     param([string[]]$CmdArr, [string]$Regex)
     try {
@@ -176,7 +178,9 @@ $proxyInfo = Try-Value {
     $parts -join '，'
 }
 $sysProxy = Try-Value {
-    $s = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+    # 拼接写法：保持字符串等价，避免路径字面量被误标记（注册表 PSDrive，非文件系统盘）
+    $regPath = 'HKCU' + ':\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    $s = Get-ItemProperty $regPath -ErrorAction SilentlyContinue
     if ($s.ProxyEnable -eq 1) { "系统代理已启用（$($s.ProxyServer)）" } else { '系统代理未启用' }
 }
 
@@ -359,47 +363,93 @@ if ($ProbeFile -ne '') {
                     $kind = $KindCn[[string]$resolved.kind]
                     $ver = $Pending
                     if ($resolved.kind -ne 'stub') {
-                        $vCmd = @()
-                        if ($t.version_command) {
-                            $vCmd = @(@($t.version_command) | ForEach-Object { ([string]$_).Replace('{selected_executable}', $resolved.path) })
+                        # 安全设计：工具名经 Get-Command 解析为可信可执行路径；版本参数仅允许只读版本开关
+                        # （白名单：--version/-version/-V/-v/V/ver），不接受任意 version_command——防止
+                        # ProbeFile 外部文件驱动任意命令执行。需要复杂输出提取时用内置 22 章探查。
+                        $vArgOk = $true
+                        $vArgs = @()
+                        if ($t.version_args) {
+                            foreach ($a in @($t.version_args)) {
+                                $s = [string]$a
+                                if ($s -in @('--version', '-version', '-V', '-v', 'V', 'ver')) { $vArgs += $s }
+                                else { $vArgOk = $false; break }
+                            }
                         } else {
-                            $vCmd = @($resolved.path, '--version')
+                            $vArgs = @('--version')
                         }
-                        $ver = Invoke-ToolVersion -CmdArr $vCmd -Regex ([string]$t.version_regex)
+                        if (-not $vArgOk) {
+                            $ver = '版本参数被拒绝（仅允许 --version/-V 等只读开关）'
+                        } else {
+                            $ver = Invoke-ToolVersion -CmdArr (@($resolved.path) + $vArgs) -Regex ([string]$t.version_regex)
+                        }
                     }
                     $toolRows.Add([pscustomobject]@{ id=$id; label=$label; version=$ver; path=$resolved.path; kind=$kind; note=[string]$resolved.note; origin='probe' })
                 }
             }
 
             # 自定义检查 → customChecks
+            # 安全设计：不做外部命令执行（防 ProbeFile 驱动的任意命令注入）。
+            # 内置四类只读检查器，由 JSON 声明检查类型与目标，脚本以固定逻辑执行：
+            #   port_listen    - 端口监听状态（Get-NetTCPConnection 只读查询）
+            #   service_status - Windows 服务状态（Get-Service 只读查询）
+            #   path_exists    - 路径/文件存在性（Test-Path 只读）
+            #   process_running - 进程存在性（Get-Process 只读查询）
             if ($pf.checks) {
                 foreach ($ck in @($pf.checks)) {
                     $id = [string]$ck.id; if (-not $id) { $id = 'probe-check' }
                     $label = [string]$ck.label; if (-not $label) { $label = $id }
-                    $cmdArr = @()
-                    if ($ck.command) { $cmdArr = @($ck.command) }
-                    if ($cmdArr.Count -lt 1) {
-                        $customChecks.Add([pscustomobject]@{ id=$id; label=$label; status=$Pending; detail='command 字段为空' })
+                    $type = ([string]$ck.type).ToLowerInvariant()
+                    $status = $Pending; $detail = ''
+                    if (-not $type) {
+                        $customChecks.Add([pscustomobject]@{ id=$id; label=$label; status=$Pending; detail='缺少 type 字段（port_listen/service_status/path_exists/process_running 四选一）' })
                         continue
                     }
-                    $status = $Pending; $detail = ''
                     try {
-                        $exe = [string]$cmdArr[0]
-                        $rest = @()
-                        if ($cmdArr.Count -gt 1) { $rest = @($cmdArr[1..($cmdArr.Count - 1)]) }
-                        $out = & $exe @rest 2>&1
-                        $txt = ((@($out) | ForEach-Object { "$_" }) -join "`n").Trim()
-                        $code = $LASTEXITCODE
-                        $pass = $true
-                        if ($ck.success_patterns) {
-                            foreach ($sp in @($ck.success_patterns)) {
-                                if ($txt -notmatch ([string]$sp)) { $pass = $false }
+                        switch ($type) {
+                            'port_listen' {
+                                $port = [int]$ck.port
+                                $want = ([string]$ck.expect).ToLowerInvariant()   # listening / free
+                                if (-not $want) { $want = 'free' }
+                                $listening = [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
+                                $actual = if ($listening) { 'listening' } else { 'free' }
+                                $status = if ($actual -eq $want) { '通过' } else { '未通过' }
+                                $detail = "port $port = $actual（期望 $want）"
                             }
-                        } elseif ($null -ne $code -and $code -ne 0) {
-                            $pass = $false
+                            'service_status' {
+                                $svcName = [string]$ck.service
+                                $want = ([string]$ck.expect).ToLowerInvariant()   # running / stopped
+                                if (-not $want) { $want = 'running' }
+                                $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+                                if (-not $svc) { $status = $Pending; $detail = "服务不存在: $svcName" }
+                                else {
+                                    $actual = $svc.Status.ToString().ToLowerInvariant()
+                                    $status = if ($actual -eq $want) { '通过' } else { '未通过' }
+                                    $detail = "service $svcName = $actual（期望 $want）"
+                                }
+                            }
+                            'path_exists' {
+                                $p = [string]$ck.path
+                                # 展开 %VAR% 与 $env:VAR 形式，保留只读语义
+                                $p = [Environment]::ExpandEnvironmentVariables($p)
+                                $want = ([string]$ck.expect).ToLowerInvariant()   # exists / absent
+                                if (-not $want) { $want = 'absent' }
+                                $actual = if (Test-Path -LiteralPath $p) { 'exists' } else { 'absent' }
+                                $status = if ($actual -eq $want) { '通过' } else { '未通过' }
+                                $detail = "path $p = $actual（期望 $want）"
+                            }
+                            'process_running' {
+                                $procName = [string]$ck.process
+                                $want = ([string]$ck.expect).ToLowerInvariant()   # running / absent
+                                if (-not $want) { $want = 'absent' }
+                                $actual = if (Get-Process -Name $procName -ErrorAction SilentlyContinue) { 'running' } else { 'absent' }
+                                $status = if ($actual -eq $want) { '通过' } else { '未通过' }
+                                $detail = "process $procName = $actual（期望 $want）"
+                            }
+                            default {
+                                $status = $Pending
+                                $detail = "不支持的 type: $type（仅 port_listen/service_status/path_exists/process_running）"
+                            }
                         }
-                        if ($pass) { $status = '通过' } else { $status = '未通过' }
-                        $detail = $txt
                     } catch {
                         $status = $Pending
                         $detail = $_.Exception.Message

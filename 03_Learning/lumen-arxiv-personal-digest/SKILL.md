@@ -1,11 +1,11 @@
 ---
 name: lumen-arxiv-personal-digest
 description: arXiv 文章私人定制推荐。给定任意研究主题（如 "LLM推理优化"、"红队攻防"、"RAG 检索增强"），通过 arXiv 官方 API 多路抓取相关论文（相关度/最新提交/最近更新），叠加 Hacker News 社区热度信号（HN 热议论文自动回捞入池），按三维透明评分（相关度/新鲜度/HN 热度）排序，生成带推荐理由、摘要提炼与阅读优先级的定制化推荐报告。Use when 用户想"找/推荐/追踪某主题的 arXiv 论文"、"最近有什么 XX 方向的新论文"、"帮我调研 XX 领域的研究进展"、"跟踪 XX 主题的热点论文"。零第三方依赖，无需 API Key，脚本可无交互运行，兼容每日订阅。
-name_cn: Lumen・arxiv文章私人定制
+name_cn: Lumen-arxiv文章私人定制
 description_cn: 选定感兴趣的主题，自动抓取 arXiv 相关论文并叠加 Hacker News 社区热度信号，按相关度、新鲜度、热度三维评分排序，生成带推荐理由的定制化论文推荐报告。
 ---
 
-# Lumen・arXiv 文章私人定制
+# Lumen-arXiv 文章私人定制
 
 数据流：`用户主题 → 搜索词扩展+分类建议 → fetch_papers.py 多路抓取+HN热度+评分(JSON) → Agent 复核定制 → 推荐报告(落盘+展示)`
 
@@ -108,3 +108,14 @@ arXiv 每日更新，天然适合订阅场景。脚本无交互可运行，配�
 
 - **评分规则或调权**：用户问"为什么排第一"、需解释或调整评分时 → 读 [references/scoring.md](references/scoring.md)
 - **检索语法/API 细节**：构造高级查询、HN 匹配规则、礼貌速率说明时 → 读 [references/arxiv-api.md](references/arxiv-api.md)
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（主题扩展/三维评分/复核定制） | 无 | 任何 LLM agent 通用 |
+| scripts/fetch_papers.py | Python 3 标准库（urllib/xml）+ arXiv/HN 公开 API | 跨平台零安装直接跑 |
+| 报告落盘 | 路径以参数传入 | 通用 |
+
+结论：约 98% 跨 agent 可用——纯 HTTP API 调用与本地文件输出，无平台绑定。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

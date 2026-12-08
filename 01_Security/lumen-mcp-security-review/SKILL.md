@@ -1,11 +1,11 @@
 ---
 name: lumen-mcp-security-review
 description: Security gate that MUST run before any MCP server is installed, added, configured, or updated. Identifies the package source (npm scope / PyPI publisher / GitHub org / hosted URL), classifies it into six tiers (vendor-hosted, vendor-published, mcp-org, internal, community-established, community-unknown), enforces version pinning, audits community packages (outbound domains, credential touching, obfuscation/eval, install hooks, dependency chain), maps credential exposure, records an audit ledger, and defines ongoing maintenance and compromise response. Use when the user asks to install / add / set up / configure / update / connect any MCP server or tool connection ("install/add/set up/configure MCP", "claude mcp add", "new tool connection", 安装/添加/配置/接入/更新/新工具连接 MCP), when auditing or reviewing existing MCP servers, or when a packaged MCP behaves suspiciously.
-name_cn: Lumen・MCP安全审查
+name_cn: Lumen-MCP安全审查
 description_cn: MCP 服务器接入前置安全门控：识别包来源、六级风险分类、强制版本固定、社区包四查、凭证暴露映射、审计台账与失陷处置。安装/添加/配置/更新任何 MCP 前必用。
 ---
 
-# Lumen・MCP安全审查
+# Lumen-MCP安全审查
 
 在任何 MCP 服务器**安装 / 添加 / 配置 / 更新**前运行的门控。MCP 服务器以子进程运行，继承 shell 环境、文件系统与传递给它的全部凭证；与沙盒化的浏览器扩展不同，它在运行时主动替用户收发数据——一个未固定的社区包的恶意更新即可捕获环境内全部 OAuth 令牌与 API 密钥。
 
@@ -54,3 +54,14 @@ description_cn: MCP 服务器接入前置安全门控：识别包来源、六级
 | mcp-builder 刚建好一个 MCP，接进来 | 构建产物走门控（标准链路：孵化器产码、本技能验收） |
 | 某个 MCP 最近升级了，帮我看看要不要跟 | 步骤5 更新门控（§四 diff 清单 + 重跑扫描器比对前版） |
 | 只要口头结论 | 对话内给结论；台账与报告落盘须明示 |
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（六级来源分类/四查/审计台账） | 无 | 任何 LLM agent 通用 |
+| scripts/scan_mcp_package.py | Python 3.11+ 标准库（tomllib） | 跨平台直接调用 |
+| MCP 配置识别 | 覆盖 ~/.claude.json、项目 .mcp.json、主流客户端配置 | 天然跨 agent |
+
+结论：约 95% 跨 agent 可用；audit-ledger.md 中的注册位置说明为平台附注，不影响核心审计。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

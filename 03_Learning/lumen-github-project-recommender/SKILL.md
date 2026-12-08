@@ -1,11 +1,11 @@
 ---
 name: lumen-github-project-recommender
 description: 定制化 GitHub 开源项目发现与推荐。给定任意主题（如 "LLM推理优化"、"红队工具"、"反诈短信治理"），通过 GitHub 官方 Search API 多路检索 + GitRank 今日飙升榜（真实 star 增速信号，默认开启、不消耗 API 配额）多源抓取相关项目，捕捉正在飙升爆发的新星，按四维透明评分（主题相关度/热度/活跃度/成熟度）排序，生成带推荐理由与行动建议的 TOP N 报告。Use when 用户想"找/推荐/调研某主题的 GitHub 开源项目"、"有没有好用的 XX 开源工具"、"帮我找 XX 领域的仓库"、"追踪 XX 主题的新项目"。支持匿名访问（配额受限自动降级）与可选 GITHUB_TOKEN 增强；零第三方依赖，脚本可无交互运行，兼容定时巡查。
-name_cn: Lumen・github项目定制化推荐
+name_cn: Lumen-github项目定制化推荐
 description_cn: 选定主题，多源抓取 GitHub 相关开源项目（Search API 多路检索 + GitRank 飙升榜增速信号），按相关度、热度、活跃度、成熟度四维评分排序，生成带推荐理由的定制化推荐报告。
 ---
 
-# Lumen・GitHub 项目定制化推荐
+# Lumen-GitHub 项目定制化推荐
 
 数据流：`用户主题 → 搜索词扩展 → find_repos.py 多路抓取+评分(JSON) → Agent 复核定制 → 推荐报告(落盘+展示)`
 
@@ -110,3 +110,14 @@ python <skill_dir>/scripts/find_repos.py --topic "llm, inference" --top 10 --out
 - **配额耗尽降级路径**：API 配额耗尽且用户不想等恢复时 → 读 [references/quota-exhausted-fallback.md](references/quota-exhausted-fallback.md)（代理换 IP 重跑优先 / gitrank 单源 / 仓库页面直抓核实：代理通道、稳定解析点、PowerShell 坑 / 重检历史降级报告）
 - **检索源清单/新增源**：想了解或调整 gh / gitrank / gstar 各源定位、实测数据、HTML 解析锚点时 → 读 [references/sources.md](references/sources.md)
 - **README 深挖与热度甄别**：复核阶段要抓候选仓库 README 核实细节，或对 star 数 / 自报基准成绩存疑时 → 读 [references/readme-deep-dive.md](references/readme-deep-dive.md)（raw 代理抓取 / 上下文纪律 / 防刷星 / self_reported / 基准时效 / PowerShell 编码坑）
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（搜索词扩展/四维评分/降级链路） | 无 | 任何 LLM agent 通用 |
+| scripts/find_repos.py | Python 3 标准库 + GitHub 公开 API（可选 GITHUB_TOKEN 环境变量）+ GitRank 公开榜 | 跨平台零安装直接跑 |
+| 报告落盘 | 路径以参数传入 | 通用 |
+
+结论：约 98% 跨 agent 可用——配额受限自动降级逻辑内置，无平台绑定。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

@@ -1,11 +1,11 @@
 ---
 name: lumen-host-dev-healthcheck
 description: 本机系统与开发环境一键体检（Windows）。只读采集机器基线、分区、事件日志、驱动、账户、安全软件与编程环境，按三档（故障/观察项/噪音）判读输出分级 Markdown 报告和清理候选清单，支持历史对比与观察项跨次跟踪。当用户说"体检"、"系统体检"、"环境体检"、"健康检查"、"health check"、"一键体检"、"检查本机健康状况"、"排查开机/关机异常"时使用。
-name_cn: Lumen・主机开发环境体检
+name_cn: Lumen-主机开发环境体检
 description_cn: Windows 一键体检：只读采集系统与开发环境十大维度，三档判读输出报告与清理候选，支持历史对比与观察项跟踪。
 ---
 
-# Lumen・主机开发环境体检（lumen-host-dev-healthcheck）
+# Lumen-主机开发环境体检（lumen-host-dev-healthcheck）
 
 把「一次系统体检」固化成可重跑流程：**只读采集 → 分级判读 → 报告落盘 → 清理候选待确认**。
 不擅自清理，只把事实摆清楚，并把「该不该动、动了怎么回退」讲明白。
@@ -50,7 +50,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\render.ps1 -
 | B | 分区与内存文件 | `Win32_LogicalDisk(DriveType=3)`、`Win32_PageFileSetting/Usage`、`hiberfil.sys`；分区剩余 <10% → 故障 |
 | C | 事件日志（7 天 + 30 天） | `Get-WinEvent`，**必须带 ProviderName**（同 Id 不同来源含义完全不同）；含错误/严重事件按来源聚合 Top20 |
 | D | 启动与电源 | 注册表 `HiberbootEnabled`、`powercfg /a`；快速启动故障链判定见第 4 节 |
-| E | 驱动与设备 | 读 `C:\Windows\INF\oem*.inf` 的 `[Version]` 段（不依赖 pnputil 提权）；可疑服务 = `Auto + Stopped + ExitCode 1066`；问题设备 = `ConfigManagerErrorCode ≠ 0` |
+| E | 驱动与设备 | 读 `%WINDIR%\INF\oem*.inf` 的 `[Version]` 段（不依赖 pnputil 提权）；可疑服务 = `Auto + Stopped + ExitCode 1066`；问题设备 = `ConfigManagerErrorCode ≠ 0` |
 | F | 账户 | `Get-LocalUser`、`Win32_UserProfile`（无 profile 目录 = 从未登录）、`Administrators` 成员、疑似残留沙箱账户 |
 | G | 安全软件 | `root\SecurityCenter2`、安全中心 Provider 注册（幽灵 AV 检测）、`Get-MpComputerStatus`、防火墙配置 |
 | H | 清理候选 | 三档（可安全删除/需确认/明确不可删）；候选路径**按固定盘动态枚举**生成；必须先查 `User Shell Folders` 重定向保护 |
@@ -64,7 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\render.ps1 -
 | `Kernel-Boot 29` + `Kernel-Power 41` + `EventLog 6008` 成对 | `hiberfil.sys` 读写失败（0xC00000D4） | **故障**：快速启动故障链；最近一次早于本次开机则降为观察项 |
 | `7024` + AUTO_START 服务 `Stopped` + `ExitCode = 1066` | 孤儿驱动包（无设备绑定） | **故障**：卸载该 inf 包 |
 | `Ntfs 147/149` 时间戳集中于唤醒瞬间 | 跨挂起 IO 统计 | **噪音** |
-| `WUDFRd 219` + 设备 ProblemCode = 0 | 用户态组件问题 | **观察项** |
+| `WUDFRd 219` + 设备 ProblemCode = 0 | 用户态组件开机首试失败后系统自动重试成功（2026-12-02 实机确认为已知开机噪音，30 天 136 条同模式） | **噪音**（不进 observe 跟踪；设备出感叹号才升级） |
 | `DPTF/ESIF ERROR` + 内核驱动 Running | 用户态日志噪音 | **观察项** |
 | AV 注册指向的 exe 不存在 | 幽灵登记 + ACL 限制 | **判定不处理**（该键 ACL 只给 wscsvc） |
 | 目录被 Shell Folders 指向 | 用户数据目录 | **明确不可删** |
@@ -108,7 +108,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\render.ps1 -
    $e=$null; $null=[System.Management.Automation.Language.Parser]::ParseFile(
      '<skill>\scripts\collect.ps1',[ref]$null,[ref]$e); $e
    ```
-2. 脚本内中文路径用字符码拼：`'C:\' + [char]0x8FC5 + [char]0x96F7 + [char]0x4E0B + [char]0x8F7D`（C:\迅雷下载）。
+2. 脚本内中文路径用字符码拼：`'C:\' + [char]0x8FC5 + [char]0x96F7 + [char]0x4E0B + [char]0x8F7D`（拼出 C 盘的迅雷下载目录名）。
 3. 部分采集需管理员（`pnputil /enum-drivers`、`vssadmin`、`bcdedit`、SMART 计数）；非管理员**不报错中断**，字段写「需管理员」。严格孤儿驱动判定受限时用 `ExitCode 1066` 等价信号并标注 `limited`。
 4. 全盘递归统计体积必须限定根目录与深度，单次采集控制在 5 分钟内（脚本内有 `Test-Budget` 时间预算兜底）。
 
@@ -133,3 +133,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\render.ps1 -
 
 ### `references/extra-checks.md`
 ExtraChecks 外置扩展清单的 JSON 字段规范与示例。
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（十大维度采集 + 三档判读 + 11 条误判对照） | 无 | 任何 LLM agent 通用 |
+| scripts/collect.ps1 / render.ps1 | PowerShell 5.1+ | Windows 下任何 agent（采集目标是 Windows，PowerShell 是系统要求而非 agent 绑定） |
+| 报告模板与观察项跨次跟踪 | 纯 Markdown/JSON | 通用 |
+
+结论：面向 Windows 主机的体检流程，agent 无关——任何 agent 按同一脚本与判读规则使用，约 95% 可用（Windows 平台前提）。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

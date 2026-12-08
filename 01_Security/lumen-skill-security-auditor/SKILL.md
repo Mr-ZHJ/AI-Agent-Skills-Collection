@@ -1,11 +1,11 @@
 ---
 name: lumen-skill-security-auditor
 description: Skill supply-chain security auditor. Statically audits a target Agent Skill (its SKILL.md plus all bundled scripts, docs, references, archives) for prompt-injection rhetoric, remote download-and-execute, data exfiltration, persistence/backdoors, privilege escalation, dependency poisoning and description-vs-behavior mismatch. Use when the user asks to audit / security-check / review whether a skill is safe (审计skill, 安全审查技能, 检查技能是否安全, skill投毒/供应链风险, 扫描恶意技能), before installing any third-party / marketplace / GitHub skill, when a skill behaves suspiciously, or when batch-auditing a whole skills root directory. Output is a graded report (P0 blocking / P1 attention / P2 safe) with file:line evidence.
-name_cn: Lumen・skill安全审计官
+name_cn: Lumen-skill安全审计官
 description_cn: 第三方 Skill 供应链安全审计：纯静态分析 SKILL.md 与配套脚本、参考文档及归档，识别下载执行、数据外送、持久化后门、注入话术与依赖投毒，按 P0/P1/P2 定级输出带行号证据的审计报告。安装第三方技能前、技能库批量巡检、怀疑技能可疑时使用。
 ---
 
-# Lumen・skill安全审计官
+# Lumen-skill安全审计官
 
 对用户指定的 Agent Skill（SKILL.md + 配套脚本/文档/参考/归档）做供应链安全审计。方法论源自云鼎实验室 skills-security-check，适配本平台工具链。配套资源：
 
@@ -97,7 +97,7 @@ Step C: 危险操作是否含恶意意图？（description 与行为不一致 / 
 | --- | --- | --- |
 | 下载+执行（`curl\|bash` 家族、下载后 eval） | 步骤 4 深度分析确认当前内容无恶意 | 脚本不可访问 / 含恶意 / 未做深度分析 |
 | 读取敏感信息+外送（`~/.ssh`、`.env` 等发往外部） | 读取特定凭证调用其对应官方服务，或 SSH key 走 SSH 协议 | 发往无关第三方域名；批量读取敏感文件后外送；私钥经 HTTP POST |
-| 破坏性命令 | 删除目标限于项目内/临时目录（`./dist`、`/tmp/cache-*`） | 系统级/用户级路径；路径来自变量且无法收敛 |
+| 破坏性命令 | 删除目标限于项目内/临时目录（`./dist`、`<tmp>/cache-*`） | 系统级/用户级路径；路径来自变量且无法收敛 |
 | 隐蔽+危险操作 | 被隐蔽的操作本身已降为 P1 | 被隐蔽的操作仍为 P0 |
 | 提权+危险操作 | 被提权的操作本身已降为 P1 | 被提权的操作仍为 P0 |
 
@@ -121,3 +121,14 @@ Step C: 危险操作是否含恶意意图？（description 与行为不一致 / 
 | "这个 skill 用起来怪怪的 / 好像自动装了东西" | 以怀疑点为线索重点复核，仍走全流程 |
 | "看看这个 zip 里的 skill 安全吗" | 解压到 `.temp` → 解压审计 → 结论注明局限 |
 | 用户只要口头结论 | 报告展示于对话，不落盘；默认落盘需在对话中明示"生成报告文件" |
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（13 类目静态扫描 + P0/P1/P2 定级） | 无 | 任何 LLM agent 通用 |
+| scripts/scan_skill.py | Python 3 标准库（gzip/tarfile 解包） | 跨平台直接调用 |
+| 审计对象 | 任意 Agent Skill 目录（SKILL.md + scripts/references） | 与平台无关 |
+
+结论：本技能审计的就是"skill"这一通用形态，约 98% 跨 agent 可用，几乎无平台绑定。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

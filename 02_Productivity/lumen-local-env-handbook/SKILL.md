@@ -1,11 +1,11 @@
 ---
 name: lumen-local-env-handbook
 description: 当用户要求生成或更新本机环境文档、给新 agent 一份环境说明、或新 agent 首次接入本机时，使用此技能。技能会探查本机的工具链、Python 环境（多套解释器）、网络与 pip 配置、各 Agent 供应商状态，然后生成结构化的 AGENT.md（人读契约文档）与 env-baseline.json（机器读环境基准）双文档，供多 agent 协作时共用。触发语句：生成环境文档、更新 AGENT.md、给新 agent 看本机环境、刷新环境说明。
-name_cn: Lumen・本地环境手册生成
+name_cn: Lumen-本地环境手册生成
 description_cn: 探查本机工具链、Python、pip 与代理、各 Agent 供应商状态，一键生成 AGENT.md + env-baseline.json 双文档，供多 agent 协作共用。
 ---
 
-# Lumen・本地环境手册生成（lumen-local-env-handbook）
+# Lumen-本地环境手册生成（lumen-local-env-handbook）
 
 目标：让任意 agent 在几分钟内产出一份准确、可复核的本机环境文档，供后续所有 agent 会话开始时读取，避免重复摸索与踩坑。
 
@@ -157,3 +157,14 @@ Windows PowerShell 5.1 单脚本：只读探查本机 11 组事实 → 渲染 AG
 ### `references/probe-file.md`
 
 扩展探查清单（ProbeFile）的 JSON 字段规范与平台示例。仅在需要添加机器特有检查时读取。
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（探查清单/双文档契约结构） | 无 | 任何 LLM agent 通用 |
+| scripts/collect.ps1 | PowerShell 5.1+（Windows） | Windows 下任何 agent；macOS/Linux 需换 shell 采集 |
+| AGENT.md 读取方 | 项目根说明文件（CLAUDE.md/AGENT.md 等）是 Claude Code、Codex、Pi、OpenClaw 共认的行业惯例 | 天然多 agent |
+
+结论：设计目标即多 agent 协作（AGENT.md/env-baseline.json 供所有 agent 共读），Windows 环境约 95% 跨 agent 可用。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

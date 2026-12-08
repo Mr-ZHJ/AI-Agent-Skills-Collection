@@ -76,12 +76,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\collect.ps1 
 {
   "cleanCandidates": [
     {
-      "path": "D:\\SomeApp\\Cache",
+      "path": "<盘符>:\\<应用>\\Cache",
       "tier": "safe",
       "reason": "应用下载缓存，可在应用设置里一键清理"
     },
     {
-      "path": "C:\\Aomei",
+      "path": "<系统盘>\\Aomei",
       "tier": "confirm",
       "reason": "厂商 PE 镜像；删除前必须先用 bcdedit 移除对应 BCD 启动条目"
     }
@@ -93,7 +93,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <skill>\scripts\collect.ps1 
 
 ```json
 {
-  "scanRoots": ["D:\\code", "E:\\projects"]
+  "scanRoots": ["<数据盘>\\code", "<盘符>\\projects"]
 }
 ```
 

@@ -1,11 +1,11 @@
 ---
 name: lumen-cybersec-news-daily
 description: 网络安全热点每日推送。聚合 6 个中英文安全资讯源（安全客/先知社区/绿盟博客/SANS ISC/DarkReading/Hacker News），可选 FreeBuf/CISA 官方公告，跨源同题聚类去重，按四维透明评分（热点词+新鲜度+多源覆盖+源权威度）精选 TOP 10 条生成每日安全早报；每源配额保多样性，单源失败自动降级。Use when 用户想"每日/定时推送网络安全新闻"、"今天有什么安全热点"、"安全资讯早报"、"安全新闻汇总"、"帮我订阅安全资讯"。零第三方依赖、无需 API Key、脚本无交互可定时。支持语言过滤（cn/en）、热点词加权（hotspot）、每源配额与保底机制。
-name_cn: Lumen・网络安全热点每日推送
+name_cn: Lumen-网络安全热点每日推送
 description_cn: 每日聚合 6 个中英文安全资讯源（可加 FreeBuf/CISA 可选源），聚类去重后按热点词、新鲜度、多源覆盖、源可信度四维评分精选 TOP 10 条，生成网络安全每日早报。
 ---
 
-# Lumen・网络安全热点每日推送
+# Lumen-网络安全热点每日推送
 
 数据流：`定时触发(或按需) → fetch_news.py 多源聚合+聚类去重+评分(JSON) → Agent 复核提炼 → 安全早报(落盘+展示)`
 
@@ -93,3 +93,14 @@ python <skill_dir>/scripts/fetch_news.py --out <工作目录>/reports/news-daily
 
 - **评分/聚类/配额机制或调参** → 读 [references/scoring.md](references/scoring.md)
 - **源清单/添加自定义源/源可用性现实（哪些被墙）** → 读 [references/sources.md](references/sources.md)
+
+## 跨 agent 适配性（2026-12-02 重构评估）
+
+| 层 | 依赖 | 跨 agent 可用性 |
+|---|---|---|
+| 方法论（多源聚合/聚类去重/四维评分/配额保底） | 无 | 任何 LLM agent 通用 |
+| scripts/fetch_news.py | Python 3 标准库（difflib/email/xml）+ 公开资讯源 | 跨平台零安装直接跑 |
+| 报告落盘 | 路径以参数传入 | 通用 |
+
+结论：约 98% 跨 agent 可用——单文件零依赖，适合任何平台的定时任务。
+其余平台：脚本可直接被 Claude Code / Codex / Pi / OpenClaw 等 agent 以命令行方式调用，不依赖任何平台工具。

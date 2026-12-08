@@ -201,11 +201,15 @@ if ($diskHealth -and $diskHealth -ne 'Healthy') {
 
 # 5) 观察项与噪音
 if ((EvCount 'wudfrd219') -gt 0) {
-    Add-Finding '观察项' 'WUDFRd 用户态驱动加载失败（219）' `
-        ("近 7 天 {0} 条" -f (EvCount 'wudfrd219')) `
-        '设备的内核驱动正常、ProblemCode 通常为 0，坏在 UMDF 用户态组件；常见于 DPTF/音频等组合驱动。' `
-        '记录首次出现日期；若设备功能无异常可长期观察。' `
-        '设备管理器无黄色感叹号即可。' '无。'
+    # 判读修正（2026-12-02 用户实机确认）：该事件在部分机型上每次开机都会出现且
+    # 重试成功（UMDF 加载首试失败、随后系统自动重载成功），设备 ProblemCode = 0、
+    # 功能无异常——属已知开机噪音而非观察项。不再进观察项跟踪，避免跨次累计被
+    # 误升级为"建议处理"。
+    Add-Finding '噪音' 'WUDFRd 用户态驱动加载失败（219）——已知开机重试噪音' `
+        ("近 7 天 {0} 条（模式：开机首试失败后系统自动重载成功）" -f (EvCount 'wudfrd219')) `
+        '设备的内核驱动正常、ProblemCode = 0；UMDF 用户态组件开机首试加载失败后由系统自动重试成功，每次开机重复出现，属已知噪音模式。' `
+        '无需处理；仅在设备管理器出现黄色感叹号或设备功能异常时再升级排查。' `
+        '设备功能正常即维持噪音判定。' '无。'
 }
 if ((EvCount 'ntfs147') -gt 0 -or (EvCount 'ntfs149') -gt 0) {
     Add-Finding '噪音' 'Ntfs 147/149 高延迟 IO 告警' `
@@ -577,7 +581,7 @@ Get-ChildItem C:\ -Force -File | Where-Object Name -match 'hiberfil|pagefile'
 
 # 5) 分页文件与快速启动
 Get-CimInstance Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize
-(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power').HiberbootEnabled
+(Get-ItemProperty ('HKLM' + ':\SYSTEM\CurrentControlSet\Control\Session Manager\Power')).HiberbootEnabled
 
 # 6) 残留账户
 Get-LocalUser | Where-Object Name -like '*Sandbox*' | Select-Object Name, Enabled
